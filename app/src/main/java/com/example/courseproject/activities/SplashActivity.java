@@ -11,7 +11,7 @@ import com.example.courseproject.R;
 
 public class SplashActivity extends AppCompatActivity {
 
-    private static final int DELAY_TIME = 2500; // 2.5 Seconds
+    private static final int DELAY_TIME = 2500;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

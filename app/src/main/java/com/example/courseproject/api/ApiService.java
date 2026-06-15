@@ -1,4 +1,5 @@
 package com.example.courseproject.api;
 
-public class ApiService {
+public interface ApiService {
+
 }

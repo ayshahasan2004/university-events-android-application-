@@ -20,12 +20,10 @@ public class IntroductionActivity extends AppCompatActivity {
         btnConnect = findViewById(R.id.btnConnect);
 
         btnConnect.setOnClickListener(v -> {
-
             Intent intent = new Intent(
                     IntroductionActivity.this,
                     LoginActivity.class
             );
-
             startActivity(intent);
         });
     }

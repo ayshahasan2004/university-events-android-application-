@@ -12,6 +12,8 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.courseproject.MainActivity;
 import com.example.courseproject.R;
 import com.example.courseproject.database.DatabaseHelper;
 
@@ -43,7 +45,6 @@ public class LoginActivity extends AppCompatActivity {
             edtEmail.setText(savedEmail);
             chkRememberMe.setChecked(true);
         }
-
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -59,19 +60,27 @@ public class LoginActivity extends AppCompatActivity {
                     return;
                 }
 
-                if (dbHelper.checkUserCredentials(email, password)) {
+                String encryptedPassword = encryptPassword(password);
+
+                if (dbHelper.checkUserCredentials(email, encryptedPassword)) {
                     SharedPreferences.Editor editor = sharedPreferences.edit();
                     editor.putBoolean("IS_LOGGED_IN", true);
                     editor.putString("USER_EMAIL", email);
 
                     if (chkRememberMe.isChecked()) {
                         editor.putString("REMEMBERED_EMAIL", email);
+                        editor.putString("REMEMBERED_PASSWORD", encryptedPassword);
                     } else {
                         editor.remove("REMEMBERED_EMAIL");
+                        editor.remove("REMEMBERED_PASSWORD");
                     }
                     editor.apply();
 
                     Toast.makeText(LoginActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
+
+                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                    finish();
+
                 } else {
                     Toast.makeText(LoginActivity.this, "Invalid Email or Password!", Toast.LENGTH_LONG).show();
                 }
@@ -85,5 +94,20 @@ public class LoginActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+    }
+    private String encryptPassword(String password) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes("UTF-8"));
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (Exception e) {
+            return password;
+        }
     }
 }

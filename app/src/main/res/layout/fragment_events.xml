@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:background="@color/bg_light">
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="12dp"
@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             app:iconifiedByDefault="false"
             app:queryHint="Search events by title or category..." />
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view_events"

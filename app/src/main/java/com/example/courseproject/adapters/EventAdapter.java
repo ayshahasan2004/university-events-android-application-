@@ -1,6 +1,7 @@
 package com.example.courseproject.adapters;
 
-import android.os.Bundle; // 👈 هذا الـ Import السحري اللي رح يحل مشكلة الـ Bundle
+import android.content.Context;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,66 +11,81 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
-import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.example.courseproject.R;
-import com.example.courseproject.fragments.EventDetailsFragment;
+import com.example.courseproject.database.DatabaseHelper;
 import com.example.courseproject.models.Event;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHolder> {
 
+    private Context context;
+    private List<Event> eventList;
     private List<Event> filteredList;
+    private DatabaseHelper dbHelper;
+    private String userEmail;
+    private OnEventClickListener listener;
 
-    public EventAdapter(List<Event> eventList) {
+    public interface OnEventClickListener {
+        void onEventClick(Event event);
+    }
+
+    public EventAdapter(Context context, List<Event> eventList, String userEmail, OnEventClickListener listener) {
+        this.context = context;
+        this.eventList = eventList;
         this.filteredList = new ArrayList<>(eventList);
+        this.dbHelper = new DatabaseHelper(context);
+        this.userEmail = userEmail;
+        this.listener = listener;
     }
 
     @NonNull
     @Override
     public EventViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_event, parent, false);
+        View view = LayoutInflater.from(context).inflate(R.layout.item_event, parent, false);
         return new EventViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull EventViewHolder holder, int position) {
         Event event = filteredList.get(position);
+        holder.title.setText(event.getTitle());
+        holder.category.setText(event.getCategory());
+        holder.dateTime.setText(event.getDate() + " | " + event.getTime());
+        holder.location.setText(event.getLocation());
 
-        holder.txtTitle.setText(event.getTitle());
-        holder.txtCategory.setText(event.getCategory());
-        holder.txtDateTime.setText(event.getDate() + " | " + event.getTime());
-        holder.txtLocation.setText(event.getLocation());
+        if (dbHelper.isFavorite(event.getId(), userEmail)) {
+            holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_on);
+        } else {
+            holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_off);
+        }
 
-        // كود الانتقال لصفحة التفاصيل عند الضغط على العنصر
-        holder.itemView.setOnClickListener(v -> {
-            FragmentActivity activity = (FragmentActivity) v.getContext();
-            EventDetailsFragment detailsFragment = new EventDetailsFragment();
-
-            Bundle bundle = new Bundle();
-            bundle.putString("title", event.getTitle());
-            bundle.putString("category", event.getCategory());
-            bundle.putString("date_time", event.getDate() + " | " + event.getTime());
-            bundle.putString("location", event.getLocation());
-            bundle.putString("description", event.getDescription());
-            detailsFragment.setArguments(bundle);
-
-            activity.getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, detailsFragment)
-                    .addToBackStack(null)
-                    .commit();
-        });
+        String[] colors = {"#E3F2FD", "#F1F8E9", "#FFF3E0", "#F3E5F5", "#E8EAF6"};
+        int colorRes = Color.parseColor(colors[position % colors.length]);
+        holder.cardBackground.setBackgroundColor(colorRes);
 
         holder.btnFavorite.setOnClickListener(v -> {
-            Toast.makeText(v.getContext(), "Added to Favorites: " + event.getTitle(), Toast.LENGTH_SHORT).show();
+            boolean isNowFav = dbHelper.toggleFavorite(event.getId(), userEmail);
+            if (isNowFav) {
+                holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_on);
+                Toast.makeText(context, "Added to Favorites", Toast.LENGTH_SHORT).show();
+            } else {
+                holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_off);
+                Toast.makeText(context, "Removed from Favorites", Toast.LENGTH_SHORT).show();
+            }
         });
 
         holder.btnJoin.setOnClickListener(v -> {
-            Toast.makeText(v.getContext(), "Reserved successfully for: " + event.getTitle(), Toast.LENGTH_SHORT).show();
+            boolean success = dbHelper.addReservation(event.getId(), userEmail);
+            if (success) {
+                Toast.makeText(context, "Joined successfully!", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(context, "Already joined this event", Toast.LENGTH_SHORT).show();
+            }
         });
+
+        holder.itemView.setOnClickListener(v -> listener.onEventClick(event));
     }
 
     @Override
@@ -77,26 +93,36 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
         return filteredList.size();
     }
 
-    public void filterList(List<Event> newList) {
-        this.filteredList = newList;
+    public void filter(String query) {
+        filteredList.clear();
+        if (query.isEmpty()) {
+            filteredList.addAll(eventList);
+        } else {
+            for (Event event : eventList) {
+                if (event.getTitle().toLowerCase().contains(query.toLowerCase()) ||
+                        event.getCategory().toLowerCase().contains(query.toLowerCase())) {
+                    filteredList.add(event);
+                }
+            }
+        }
         notifyDataSetChanged();
     }
 
-    static class EventViewHolder extends RecyclerView.ViewHolder {
-        ImageView imgEvent;
-        TextView txtTitle, txtCategory, txtDateTime, txtLocation;
+    public static class EventViewHolder extends RecyclerView.ViewHolder {
+        TextView title, category, dateTime, location;
         ImageButton btnFavorite;
         Button btnJoin;
+        View cardBackground;
 
         public EventViewHolder(@NonNull View itemView) {
             super(itemView);
-            imgEvent = itemView.findViewById(R.id.img_event);
-            txtTitle = itemView.findViewById(R.id.txt_event_title);
-            txtCategory = itemView.findViewById(R.id.txt_event_category);
-            txtDateTime = itemView.findViewById(R.id.txt_event_date_time);
-            txtLocation = itemView.findViewById(R.id.txt_event_location);
+            title = itemView.findViewById(R.id.txt_event_title);
+            category = itemView.findViewById(R.id.txt_event_category);
+            dateTime = itemView.findViewById(R.id.txt_event_date_time);
+            location = itemView.findViewById(R.id.txt_event_location);
             btnFavorite = itemView.findViewById(R.id.btn_favorite);
             btnJoin = itemView.findViewById(R.id.btn_join);
+            cardBackground = itemView.findViewById(R.id.img_event);
         }
     }
 }

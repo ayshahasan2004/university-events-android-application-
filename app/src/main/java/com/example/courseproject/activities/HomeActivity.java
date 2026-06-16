@@ -61,7 +61,7 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    //.replace(R.id.fragment_container, new HomeFragment())
+                    .replace(R.id.fragment_container, new HomeFragment())
                     .commit();
             navigationView.setCheckedItem(R.id.nav_home);
             Toast.makeText(this, "Welcome to BZU Events Home!", Toast.LENGTH_SHORT).show();
@@ -70,21 +70,21 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
 
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
-        int id = item.getItemId();
         Fragment selectedFragment = null;
+        int itemId = item.getItemId();
 
-        if (id == R.id.nav_home) {
-            //selectedFragment = new HomeFragment(); // 🚀 تفعيل الشاشات بأمان الآن
-        } else if (id == R.id.nav_events) {
+        if (itemId == R.id.nav_home) {
+            selectedFragment = new HomeFragment();
+        } else if (itemId == R.id.nav_events) {
             selectedFragment = new EventsFragment();
-        } else if (id == R.id.nav_favorites) {
-           // selectedFragment = new FavoritesFragment();
-        } else if (id == R.id.nav_reservations) {
-           // selectedFragment = new ReservationsFragment();
-        } else if (id == R.id.nav_profile) {
-           // selectedFragment = new ProfileFragment();
-        } else if (id == R.id.nav_logout) {
-            Intent intent = new Intent(HomeActivity.this, LoginActivity.class);
+        } else if (itemId == R.id.nav_favorites) {
+            selectedFragment = new FavoritesFragment();
+        } else if (itemId == R.id.nav_reservations) {
+            selectedFragment = new ReservationsFragment();
+        } else if (itemId == R.id.nav_profile) {
+            selectedFragment = new ProfileFragment();
+        } else if (itemId == R.id.nav_logout) {
+            Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
@@ -100,12 +100,12 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         drawerLayout.closeDrawer(GravityCompat.START);
         return true;
     }
+
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
             if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
-                getSupportFragmentManager().popBackStack(); // الرجوع للشاشة السابقة
-
+                getSupportFragmentManager().popBackStack();
                 if (getSupportActionBar() != null) {
                     getSupportActionBar().setDisplayHomeAsUpEnabled(false);
                 }

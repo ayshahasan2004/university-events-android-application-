@@ -1,6 +1,8 @@
 package com.example.courseproject.models;
 
-public class Event {
+import java.io.Serializable;
+
+public class Event implements Serializable {
     private int id;
     private String title;
     private String description;

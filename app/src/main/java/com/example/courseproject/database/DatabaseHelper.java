@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import com.example.courseproject.models.Event;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
@@ -32,23 +33,32 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COL_EVENT_LOCATION = "location";
     private static final String COL_EVENT_IMAGE = "image";
 
+    private static final String TABLE_RESERVATIONS = "reservations";
+    private static final String COL_RES_ID = "res_id";
+    private static final String COL_RES_EVENT_ID = "event_id";
+    private static final String COL_RES_USER_EMAIL = "user_email";
+
+    private static final String TABLE_FAVORITES = "favorites";
+    private static final String COL_FAV_ID = "fav_id";
+    private static final String COL_FAV_EVENT_ID = "event_id";
+    private static final String COL_FAV_USER_EMAIL = "user_email";
+
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        String CREATE_USERS_TABLE = "CREATE TABLE " + TABLE_USERS + " ("
+        db.execSQL("CREATE TABLE " + TABLE_USERS + " ("
                 + COL_EMAIL + " TEXT PRIMARY KEY, "
                 + COL_FIRST_NAME + " TEXT, "
                 + COL_LAST_NAME + " TEXT, "
                 + COL_PASSWORD + " TEXT, "
                 + COL_GENDER + " TEXT, "
                 + COL_MAJOR + " TEXT, "
-                + COL_PHONE + " TEXT" + ")";
-        db.execSQL(CREATE_USERS_TABLE);
+                + COL_PHONE + " TEXT" + ")");
 
-        String CREATE_EVENTS_TABLE = "CREATE TABLE " + TABLE_EVENTS + " ("
+        db.execSQL("CREATE TABLE " + TABLE_EVENTS + " ("
                 + COL_EVENT_ID + " INTEGER PRIMARY KEY, "
                 + COL_EVENT_TITLE + " TEXT, "
                 + COL_EVENT_DESC + " TEXT, "
@@ -56,21 +66,124 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_EVENT_DATE + " TEXT, "
                 + COL_EVENT_TIME + " TEXT, "
                 + COL_EVENT_LOCATION + " TEXT, "
-                + COL_EVENT_IMAGE + " TEXT" + ")";
-        db.execSQL(CREATE_EVENTS_TABLE);
+                + COL_EVENT_IMAGE + " TEXT" + ")");
+
+        db.execSQL("CREATE TABLE " + TABLE_RESERVATIONS + " ("
+                + COL_RES_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_RES_EVENT_ID + " INTEGER, "
+                + COL_RES_USER_EMAIL + " TEXT" + ")");
+
+        db.execSQL("CREATE TABLE " + TABLE_FAVORITES + " ("
+                + COL_FAV_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_FAV_EVENT_ID + " INTEGER, "
+                + COL_FAV_USER_EMAIL + " TEXT" + ")");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_EVENTS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_RESERVATIONS);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_FAVORITES);
         onCreate(db);
+    }
+
+    public boolean addReservation(int eventId, String userEmail) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_RESERVATIONS + " WHERE " + COL_RES_EVENT_ID + "=? AND " + COL_RES_USER_EMAIL + "=?", new String[]{String.valueOf(eventId), userEmail});
+        if (cursor.getCount() > 0) {
+            cursor.close();
+            db.close();
+            return false;
+        }
+        cursor.close();
+        ContentValues values = new ContentValues();
+        values.put(COL_RES_EVENT_ID, eventId);
+        values.put(COL_RES_USER_EMAIL, userEmail);
+        long result = db.insert(TABLE_RESERVATIONS, null, values);
+        db.close();
+        return result != -1;
+    }
+
+    public boolean toggleFavorite(int eventId, String userEmail) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_FAVORITES + " WHERE " + COL_FAV_EVENT_ID + "=? AND " + COL_FAV_USER_EMAIL + "=?", new String[]{String.valueOf(eventId), userEmail});
+        boolean isNowFavorite;
+        if (cursor.getCount() > 0) {
+            db.delete(TABLE_FAVORITES, COL_FAV_EVENT_ID + "=? AND " + COL_FAV_USER_EMAIL + "=?", new String[]{String.valueOf(eventId), userEmail});
+            isNowFavorite = false;
+        } else {
+            ContentValues values = new ContentValues();
+            values.put(COL_FAV_EVENT_ID, eventId);
+            values.put(COL_FAV_USER_EMAIL, userEmail);
+            db.insert(TABLE_FAVORITES, null, values);
+            isNowFavorite = true;
+        }
+        cursor.close();
+        db.close();
+        return isNowFavorite;
+    }
+
+    public boolean isFavorite(int eventId, String userEmail) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_FAVORITES + " WHERE " + COL_FAV_EVENT_ID + "=? AND " + COL_FAV_USER_EMAIL + "=?", new String[]{String.valueOf(eventId), userEmail});
+        boolean exists = cursor.getCount() > 0;
+        cursor.close();
+        db.close();
+        return exists;
+    }
+
+    public ArrayList<Event> getFavoriteEvents(String userEmail) {
+        ArrayList<Event> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT e.* FROM " + TABLE_EVENTS + " e INNER JOIN " + TABLE_FAVORITES + " f ON e." + COL_EVENT_ID + " = f." + COL_FAV_EVENT_ID + " WHERE f." + COL_FAV_USER_EMAIL + "=?";
+        Cursor cursor = db.rawQuery(query, new String[]{userEmail});
+        if (cursor.moveToFirst()) {
+            do {
+                Event event = new Event();
+                event.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_ID)));
+                event.setTitle(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TITLE)));
+                event.setDescription(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DESC)));
+                event.setCategory(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_CATEGORY)));
+                event.setDate(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DATE)));
+                event.setTime(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TIME)));
+                event.setLocation(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_LOCATION)));
+                event.setImage(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_IMAGE)));
+                list.add(event);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+        return list;
+    }
+
+    public ArrayList<Event> getReservedEvents(String userEmail) {
+        ArrayList<Event> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT e.* FROM " + TABLE_EVENTS + " e INNER JOIN " + TABLE_RESERVATIONS + " r ON e." + COL_EVENT_ID + " = r." + COL_RES_EVENT_ID + " WHERE r." + COL_RES_USER_EMAIL + "=?";
+        Cursor cursor = db.rawQuery(query, new String[]{userEmail});
+        if (cursor.moveToFirst()) {
+            do {
+                Event event = new Event();
+                event.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_ID)));
+                event.setTitle(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TITLE)));
+                event.setDescription(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DESC)));
+                event.setCategory(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_CATEGORY)));
+                event.setDate(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DATE)));
+                event.setTime(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TIME)));
+                event.setLocation(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_LOCATION)));
+                event.setImage(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_IMAGE)));
+                list.add(event);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+        return list;
     }
 
     public void saveEvents(List<Event> events) {
         SQLiteDatabase db = this.getWritableDatabase();
         db.delete(TABLE_EVENTS, null, null);
-
         for (Event event : events) {
             ContentValues values = new ContentValues();
             values.put(COL_EVENT_ID, event.getId());
@@ -96,39 +209,54 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_GENDER, gender);
         values.put(COL_MAJOR, major);
         values.put(COL_PHONE, phone);
-
         long result = db.insert(TABLE_USERS, null, values);
         db.close();
         return result != -1;
     }
 
+    public Cursor getUserData(String email) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        return db.rawQuery("SELECT * FROM " + TABLE_USERS + " WHERE " + COL_EMAIL + " = ?", new String[]{email});
+    }
+
+    public boolean updateUserInfo(String email, String fName, String lName, String gender, String major, String phone) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_FIRST_NAME, fName);
+        values.put(COL_LAST_NAME, lName);
+        values.put(COL_GENDER, gender);
+        values.put(COL_MAJOR, major);
+        values.put(COL_PHONE, phone);
+        int result = db.update(TABLE_USERS, values, COL_EMAIL + " = ?", new String[]{email});
+        db.close();
+        return result > 0;
+    }
+
+    public boolean updatePassword(String email, String newPassword) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_PASSWORD, newPassword);
+        int result = db.update(TABLE_USERS, values, COL_EMAIL + " = ?", new String[]{email});
+        db.close();
+        return result > 0;
+    }
+
     public boolean checkUserCredentials(String email, String password) {
         SQLiteDatabase db = this.getReadableDatabase();
-        String selection = COL_EMAIL + " = ? AND " + COL_PASSWORD + " = ?";
-        String[] selectionArgs = {email, password};
-
-        Cursor cursor = db.query(TABLE_USERS, null, selection, selectionArgs, null, null, null);
+        Cursor cursor = db.query(TABLE_USERS, null, COL_EMAIL + " = ? AND " + COL_PASSWORD + " = ?", new String[]{email, password}, null, null, null);
         int count = cursor.getCount();
         cursor.close();
         db.close();
         return count > 0;
     }
-    public int getEventsCount() {
-        SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM events", null);
-        int count = cursor.getCount();
-        cursor.close();
-        db.close();
-        return count;
-    }
-    public java.util.ArrayList<com.example.courseproject.models.Event> getAllEvents() {
-        java.util.ArrayList<com.example.courseproject.models.Event> list = new java.util.ArrayList<>();
+
+    public ArrayList<Event> getAllEvents() {
+        ArrayList<Event> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_EVENTS, null);
-
         if (cursor.moveToFirst()) {
             do {
-                com.example.courseproject.models.Event event = new com.example.courseproject.models.Event();
+                Event event = new Event();
                 event.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_ID)));
                 event.setTitle(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TITLE)));
                 event.setDescription(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DESC)));

@@ -77,12 +77,7 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
         });
 
         holder.btnJoin.setOnClickListener(v -> {
-            boolean success = dbHelper.addReservation(event.getId(), userEmail);
-            if (success) {
-                Toast.makeText(context, "Joined successfully!", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(context, "Already joined this event", Toast.LENGTH_SHORT).show();
-            }
+            listener.onEventClick(event);
         });
 
         holder.itemView.setOnClickListener(v -> listener.onEventClick(event));

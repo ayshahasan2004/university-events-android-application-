@@ -37,6 +37,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COL_RES_ID = "res_id";
     private static final String COL_RES_EVENT_ID = "event_id";
     private static final String COL_RES_USER_EMAIL = "user_email";
+    private static final String COL_RES_QUANTITY = "quantity";
+    private static final String COL_RES_TYPE = "type";
+    private static final String COL_RES_DATE = "res_date";
+    private static final String COL_RES_STATUS = "status";
+    private static final String COL_RES_INFO = "additional_info";
 
     private static final String TABLE_FAVORITES = "favorites";
     private static final String COL_FAV_ID = "fav_id";
@@ -71,7 +76,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE " + TABLE_RESERVATIONS + " ("
                 + COL_RES_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_RES_EVENT_ID + " INTEGER, "
-                + COL_RES_USER_EMAIL + " TEXT" + ")");
+                + COL_RES_USER_EMAIL + " TEXT, "
+                + COL_RES_QUANTITY + " INTEGER, "
+                + COL_RES_TYPE + " TEXT, "
+                + COL_RES_DATE + " TEXT, "
+                + COL_RES_STATUS + " TEXT, "
+                + COL_RES_INFO + " TEXT" + ")");
 
         db.execSQL("CREATE TABLE " + TABLE_FAVORITES + " ("
                 + COL_FAV_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -88,18 +98,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public boolean addReservation(int eventId, String userEmail) {
+    public boolean addReservation(int eventId, String userEmail, int quantity, String type, String date, String status, String info) {
         SQLiteDatabase db = this.getWritableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_RESERVATIONS + " WHERE " + COL_RES_EVENT_ID + "=? AND " + COL_RES_USER_EMAIL + "=?", new String[]{String.valueOf(eventId), userEmail});
-        if (cursor.getCount() > 0) {
-            cursor.close();
-            db.close();
-            return false;
-        }
-        cursor.close();
         ContentValues values = new ContentValues();
         values.put(COL_RES_EVENT_ID, eventId);
         values.put(COL_RES_USER_EMAIL, userEmail);
+        values.put(COL_RES_QUANTITY, quantity);
+        values.put(COL_RES_TYPE, type);
+        values.put(COL_RES_DATE, date);
+        values.put(COL_RES_STATUS, status);
+        values.put(COL_RES_INFO, info);
         long result = db.insert(TABLE_RESERVATIONS, null, values);
         db.close();
         return result != -1;

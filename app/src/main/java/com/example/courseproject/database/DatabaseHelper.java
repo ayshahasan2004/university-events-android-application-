@@ -121,4 +121,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.close();
         return count;
     }
+    public java.util.ArrayList<com.example.courseproject.models.Event> getAllEvents() {
+        java.util.ArrayList<com.example.courseproject.models.Event> list = new java.util.ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_EVENTS, null);
+
+        if (cursor.moveToFirst()) {
+            do {
+                com.example.courseproject.models.Event event = new com.example.courseproject.models.Event();
+                event.setId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_EVENT_ID)));
+                event.setTitle(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TITLE)));
+                event.setDescription(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DESC)));
+                event.setCategory(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_CATEGORY)));
+                event.setDate(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_DATE)));
+                event.setTime(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TIME)));
+                event.setLocation(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_LOCATION)));
+                event.setImage(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_IMAGE)));
+                list.add(event);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+        return list;
+    }
 }

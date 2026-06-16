@@ -11,7 +11,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.Fragment;
+
 import com.example.courseproject.R;
+import com.example.courseproject.fragments.HomeFragment;
+import com.example.courseproject.fragments.EventsFragment;
+import com.example.courseproject.fragments.FavoritesFragment;
+import com.example.courseproject.fragments.ProfileFragment;
+import com.example.courseproject.fragments.ReservationsFragment;
 import com.google.android.material.navigation.NavigationView;
 
 public class HomeActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
@@ -53,49 +60,58 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         });
 
         if (savedInstanceState == null) {
-            Toast.makeText(this, "Welcome to BZU Events Home!", Toast.LENGTH_SHORT).show();
+            getSupportFragmentManager().beginTransaction()
+                    //.replace(R.id.fragment_container, new HomeFragment())
+                    .commit();
             navigationView.setCheckedItem(R.id.nav_home);
+            Toast.makeText(this, "Welcome to BZU Events Home!", Toast.LENGTH_SHORT).show();
         }
     }
 
     @Override
     public boolean onNavigationItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
+        Fragment selectedFragment = null;
 
         if (id == R.id.nav_home) {
-            Toast.makeText(this, "Home Layout Clicked", Toast.LENGTH_SHORT).show();
-
+            //selectedFragment = new HomeFragment(); // 🚀 تفعيل الشاشات بأمان الآن
         } else if (id == R.id.nav_events) {
-            Toast.makeText(this, "Opening Events / Trips Section...", Toast.LENGTH_SHORT).show();
-
-        } else if (id == R.id.nav_reservations) {
-            Toast.makeText(this, "My Reservations Section", Toast.LENGTH_SHORT).show();
-
+            selectedFragment = new EventsFragment();
         } else if (id == R.id.nav_favorites) {
-            Toast.makeText(this, "Favorites Section", Toast.LENGTH_SHORT).show();
-
-        } else if (id == R.id.nav_special) {
-            Toast.makeText(this, "Special Section", Toast.LENGTH_SHORT).show();
-
+           // selectedFragment = new FavoritesFragment();
+        } else if (id == R.id.nav_reservations) {
+           // selectedFragment = new ReservationsFragment();
         } else if (id == R.id.nav_profile) {
-            Toast.makeText(this, "Profile Management", Toast.LENGTH_SHORT).show();
-
-        } else if (id == R.id.nav_contact) {
-            Toast.makeText(this, "Contact Us Clicked", Toast.LENGTH_SHORT).show();
-
+           // selectedFragment = new ProfileFragment();
         } else if (id == R.id.nav_logout) {
-            try {
-                Class<?> loginClass = Class.forName("com.example.courseproject.activities.LoginActivity");
-                Intent intent = new Intent(HomeActivity.this, loginClass);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
-            } catch (ClassNotFoundException e) {
-                Toast.makeText(this, "Logout Success (Sign In Screen)", Toast.LENGTH_SHORT).show();
-            }
+            Intent intent = new Intent(HomeActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return true;
+        }
+
+        if (selectedFragment != null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, selectedFragment)
+                    .commit();
         }
 
         drawerLayout.closeDrawer(GravityCompat.START);
         return true;
+    }
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
+                getSupportFragmentManager().popBackStack(); // الرجوع للشاشة السابقة
+
+                if (getSupportActionBar() != null) {
+                    getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+                }
+            }
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

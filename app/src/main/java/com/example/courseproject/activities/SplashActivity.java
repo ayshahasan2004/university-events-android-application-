@@ -8,7 +8,7 @@ import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.courseproject.MainActivity; // 🛠️ إضافة الـ Import لكلاس الـ MainActivity
+import com.example.courseproject.MainActivity;
 import com.example.courseproject.R;
 
 public class SplashActivity extends AppCompatActivity {

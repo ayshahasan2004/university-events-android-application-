@@ -56,7 +56,9 @@ public class RegisterActivity extends AppCompatActivity {
                     String gender = spnGender.getSelectedItem().toString();
                     String major = spnMajor.getSelectedItem().toString();
 
-                    if (dbHelper.insertUser(email, fName, lName, pass, gender, major, phone)) {
+                    String encryptedPassword = encryptPassword(pass);
+
+                    if (dbHelper.insertUser(email, fName, lName, encryptedPassword, gender, major, phone)) {
                         Toast.makeText(RegisterActivity.this, "Registration Successful!", Toast.LENGTH_SHORT).show();
                         finish();
                     } else {
@@ -132,5 +134,21 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         return true;
+    }
+
+    private String encryptPassword(String password) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes("UTF-8"));
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (Exception e) {
+            return password;
+        }
     }
 }

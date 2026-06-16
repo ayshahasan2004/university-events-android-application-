@@ -45,6 +45,7 @@ public class LoginActivity extends AppCompatActivity {
             edtEmail.setText(savedEmail);
             chkRememberMe.setChecked(true);
         }
+
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -78,7 +79,8 @@ public class LoginActivity extends AppCompatActivity {
 
                     Toast.makeText(LoginActivity.this, "Login Successful!", Toast.LENGTH_SHORT).show();
 
-                    Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                    Intent intent = new Intent(LoginActivity.this, HomeActivity.class);
+                    startActivity(intent);
                     finish();
 
                 } else {
@@ -95,6 +97,7 @@ public class LoginActivity extends AppCompatActivity {
             }
         });
     }
+
     private String encryptPassword(String password) {
         try {
             java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");

@@ -9,6 +9,7 @@ import android.widget.Button;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.courseproject.activities.HomeActivity;
 import com.example.courseproject.activities.LoginActivity;
 import com.example.courseproject.database.DatabaseHelper;
 import com.example.courseproject.models.Event;
@@ -40,12 +41,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 String serverUrl = "http://10.0.2.2:8080/api/events/all";
-
                 new ConnectionAsyncTask().execute(serverUrl);
             }
         });
     }
-
 
     public static class HttpManager {
         public static String getData(String URL) {
@@ -69,7 +68,6 @@ public class MainActivity extends AppCompatActivity {
             return null;
         }
     }
-
 
     private class ConnectionAsyncTask extends AsyncTask<String, Void, String> {
 

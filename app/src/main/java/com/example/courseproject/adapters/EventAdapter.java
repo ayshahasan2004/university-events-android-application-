@@ -61,10 +61,6 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
             holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_off);
         }
 
-        String[] colors = {"#E3F2FD", "#F1F8E9", "#FFF3E0", "#F3E5F5", "#E8EAF6"};
-        int colorRes = Color.parseColor(colors[position % colors.length]);
-        holder.cardBackground.setBackgroundColor(colorRes);
-
         holder.btnFavorite.setOnClickListener(v -> {
             boolean isNowFav = dbHelper.toggleFavorite(event.getId(), userEmail);
             if (isNowFav) {

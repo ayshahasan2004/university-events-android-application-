@@ -6,13 +6,14 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import com.example.courseproject.models.Event;
+import com.example.courseproject.models.Reservation;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "BZU_Events.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     private static final String TABLE_USERS = "users";
     private static final String COL_EMAIL = "email";
@@ -256,6 +257,33 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         cursor.close();
         db.close();
         return count > 0;
+    }
+
+    public ArrayList<Reservation> getUserReservations(String userEmail) {
+        ArrayList<Reservation> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT r.*, e." + COL_EVENT_TITLE + " FROM " + TABLE_RESERVATIONS + " r " +
+                "INNER JOIN " + TABLE_EVENTS + " e ON r." + COL_RES_EVENT_ID + " = e." + COL_EVENT_ID + " " +
+                "WHERE r." + COL_RES_USER_EMAIL + "=?";
+        Cursor cursor = db.rawQuery(query, new String[]{userEmail});
+        if (cursor.moveToFirst()) {
+            do {
+                Reservation res = new Reservation();
+                res.setResId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_RES_ID)));
+                res.setEventId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_RES_EVENT_ID)));
+                res.setUserEmail(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_USER_EMAIL)));
+                res.setQuantity(cursor.getInt(cursor.getColumnIndexOrThrow(COL_RES_QUANTITY)));
+                res.setType(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_TYPE)));
+                res.setDate(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_DATE)));
+                res.setStatus(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_STATUS)));
+                res.setInfo(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_INFO)));
+                res.setEventTitle(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TITLE)));
+                list.add(res);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+        return list;
     }
 
     public ArrayList<Event> getAllEvents() {

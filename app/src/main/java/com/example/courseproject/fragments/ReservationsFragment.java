@@ -12,15 +12,15 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.courseproject.R;
-import com.example.courseproject.adapters.EventAdapter;
+import com.example.courseproject.adapters.ReservationAdapter;
 import com.example.courseproject.database.DatabaseHelper;
-import com.example.courseproject.models.Event;
+import com.example.courseproject.models.Reservation;
 import java.util.ArrayList;
 
 public class ReservationsFragment extends Fragment {
 
     private RecyclerView recyclerView;
-    private EventAdapter adapter;
+    private ReservationAdapter adapter;
     private DatabaseHelper dbHelper;
 
     @Nullable
@@ -34,14 +34,8 @@ public class ReservationsFragment extends Fragment {
         SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
         String userEmail = prefs.getString("USER_EMAIL", "");
 
-        ArrayList<Event> reservedEvents = dbHelper.getReservedEvents(userEmail);
-        adapter = new EventAdapter(requireContext(), reservedEvents, userEmail, event -> {
-            EventDetailFragment details = EventDetailFragment.newInstance(event);
-            getParentFragmentManager().beginTransaction()
-                    .replace(R.id.fragment_container, details)
-                    .addToBackStack(null)
-                    .commit();
-        });
+        ArrayList<Reservation> reservations = dbHelper.getUserReservations(userEmail);
+        adapter = new ReservationAdapter(reservations);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(adapter);

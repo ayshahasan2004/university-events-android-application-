@@ -19,6 +19,8 @@ import com.example.courseproject.fragments.EventsFragment;
 import com.example.courseproject.fragments.FavoritesFragment;
 import com.example.courseproject.fragments.ProfileFragment;
 import com.example.courseproject.fragments.ReservationsFragment;
+import com.example.courseproject.fragments.SpecialSectionFragment;
+import com.example.courseproject.fragments.ContactUsFragment;
 import com.google.android.material.navigation.NavigationView;
 
 public class HomeActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
@@ -39,6 +41,15 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         drawerLayout = findViewById(R.id.drawer_layout);
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
+
+        // Update Nav Header with user email
+        android.view.View headerView = navigationView.getHeaderView(0);
+        android.widget.TextView txtHeaderEmail = headerView.findViewById(R.id.txtUserEmail);
+        android.content.SharedPreferences prefs = getSharedPreferences("BZU_EVENTS_PREFS", MODE_PRIVATE);
+        String userEmail = prefs.getString("USER_EMAIL", "Student");
+        if (txtHeaderEmail != null) {
+            txtHeaderEmail.setText(userEmail);
+        }
 
         navigationView.setItemIconTintList(null);
 
@@ -81,8 +92,12 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
             selectedFragment = new FavoritesFragment();
         } else if (itemId == R.id.nav_reservations) {
             selectedFragment = new ReservationsFragment();
+        } else if (itemId == R.id.nav_special) {
+            selectedFragment = new SpecialSectionFragment();
         } else if (itemId == R.id.nav_profile) {
             selectedFragment = new ProfileFragment();
+        } else if (itemId == R.id.nav_contact) {
+            selectedFragment = new ContactUsFragment();
         } else if (itemId == R.id.nav_logout) {
             Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

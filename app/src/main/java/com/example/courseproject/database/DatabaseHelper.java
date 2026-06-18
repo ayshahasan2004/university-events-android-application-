@@ -7,13 +7,14 @@ import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import com.example.courseproject.models.Event;
 import com.example.courseproject.models.Reservation;
+import com.example.courseproject.models.User;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "BZU_Events.db";
-    private static final int DATABASE_VERSION = 4;
+    private static final int DATABASE_VERSION = 7;
 
     private static final String TABLE_USERS = "users";
     private static final String COL_EMAIL = "email";
@@ -23,6 +24,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COL_GENDER = "gender";
     private static final String COL_MAJOR = "major";
     private static final String COL_PHONE = "phone";
+    private static final String COL_IS_ADMIN = "is_admin";
 
     private static final String TABLE_EVENTS = "events";
     private static final String COL_EVENT_ID = "id";
@@ -62,7 +64,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_PASSWORD + " TEXT, "
                 + COL_GENDER + " TEXT, "
                 + COL_MAJOR + " TEXT, "
-                + COL_PHONE + " TEXT" + ")");
+                + COL_PHONE + " TEXT, "
+                + COL_IS_ADMIN + " INTEGER DEFAULT 0" + ")");
 
         db.execSQL("CREATE TABLE " + TABLE_EVENTS + " ("
                 + COL_EVENT_ID + " INTEGER PRIMARY KEY, "
@@ -88,6 +91,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_FAV_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_FAV_EVENT_ID + " INTEGER, "
                 + COL_FAV_USER_EMAIL + " TEXT" + ")");
+
+        insertDefaultAdmin(db);
     }
 
     @Override
@@ -97,6 +102,86 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_RESERVATIONS);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_FAVORITES);
         onCreate(db);
+    }
+
+    private void insertDefaultAdmin(SQLiteDatabase db) {
+        ContentValues values = new ContentValues();
+        values.put(COL_EMAIL, "admin@admin.com");
+        values.put(COL_FIRST_NAME, "Admin");
+        values.put(COL_LAST_NAME, "User");
+        // SHA-256 for Admin123!
+        values.put(COL_PASSWORD, "5f14a4cf025f190bc1f308a05c6c04f2d774780447372d80d2856276800084f6");
+        values.put(COL_IS_ADMIN, 1);
+        db.insert(TABLE_USERS, null, values);
+    }
+
+    public boolean isAdmin(String email) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query(TABLE_USERS, new String[]{COL_IS_ADMIN}, COL_EMAIL + "=?", new String[]{email}, null, null, null);
+        boolean admin = false;
+        if (cursor.moveToFirst()) {
+            admin = cursor.getInt(0) == 1;
+        }
+        cursor.close();
+        return admin;
+    }
+
+    public ArrayList<User> getAllUsers() {
+        ArrayList<User> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_USERS, null);
+        if (cursor.moveToFirst()) {
+            do {
+                User user = new User();
+                user.setEmail(cursor.getString(cursor.getColumnIndexOrThrow(COL_EMAIL)));
+                user.setFirstName(cursor.getString(cursor.getColumnIndexOrThrow(COL_FIRST_NAME)));
+                user.setLastName(cursor.getString(cursor.getColumnIndexOrThrow(COL_LAST_NAME)));
+                user.setGender(cursor.getString(cursor.getColumnIndexOrThrow(COL_GENDER)));
+                user.setMajor(cursor.getString(cursor.getColumnIndexOrThrow(COL_MAJOR)));
+                user.setPhone(cursor.getString(cursor.getColumnIndexOrThrow(COL_PHONE)));
+                user.setAdmin(cursor.getInt(cursor.getColumnIndexOrThrow(COL_IS_ADMIN)) == 1);
+                list.add(user);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
+    }
+
+    public boolean deleteUser(String email) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int result = db.delete(TABLE_USERS, COL_EMAIL + "=?", new String[]{email});
+        return result > 0;
+    }
+
+    public boolean deleteEvent(int eventId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int result = db.delete(TABLE_EVENTS, COL_EVENT_ID + "=?", new String[]{String.valueOf(eventId)});
+        return result > 0;
+    }
+
+    public ArrayList<Reservation> getAllReservations() {
+        ArrayList<Reservation> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query = "SELECT r.*, e." + COL_EVENT_TITLE + " FROM " + TABLE_RESERVATIONS + " r " +
+                "INNER JOIN " + TABLE_EVENTS + " e ON r." + COL_RES_EVENT_ID + " = e." + COL_EVENT_ID;
+        Cursor cursor = db.rawQuery(query, null);
+        if (cursor.moveToFirst()) {
+            do {
+                Reservation res = new Reservation();
+                res.setResId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_RES_ID)));
+                res.setEventId(cursor.getInt(cursor.getColumnIndexOrThrow(COL_RES_EVENT_ID)));
+                res.setUserEmail(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_USER_EMAIL)));
+                res.setQuantity(cursor.getInt(cursor.getColumnIndexOrThrow(COL_RES_QUANTITY)));
+                res.setType(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_TYPE)));
+                res.setDate(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_DATE)));
+                res.setStatus(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_STATUS)));
+                res.setInfo(cursor.getString(cursor.getColumnIndexOrThrow(COL_RES_INFO)));
+                res.setEventTitle(cursor.getString(cursor.getColumnIndexOrThrow(COL_EVENT_TITLE)));
+                list.add(res);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        return list;
     }
 
     public boolean addReservation(int eventId, String userEmail, int quantity, String type, String date, String status, String info) {
@@ -110,7 +195,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_RES_STATUS, status);
         values.put(COL_RES_INFO, info);
         long result = db.insert(TABLE_RESERVATIONS, null, values);
-        db.close();
         return result != -1;
     }
 
@@ -129,7 +213,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             isNowFavorite = true;
         }
         cursor.close();
-        db.close();
         return isNowFavorite;
     }
 
@@ -138,7 +221,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_FAVORITES + " WHERE " + COL_FAV_EVENT_ID + "=? AND " + COL_FAV_USER_EMAIL + "=?", new String[]{String.valueOf(eventId), userEmail});
         boolean exists = cursor.getCount() > 0;
         cursor.close();
-        db.close();
         return exists;
     }
 
@@ -162,7 +244,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             } while (cursor.moveToNext());
         }
         cursor.close();
-        db.close();
         return list;
     }
 
@@ -186,7 +267,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             } while (cursor.moveToNext());
         }
         cursor.close();
-        db.close();
         return list;
     }
 
@@ -205,7 +285,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             values.put(COL_EVENT_IMAGE, event.getImage());
             db.insert(TABLE_EVENTS, null, values);
         }
-        db.close();
     }
 
     public boolean insertUser(String email, String fName, String lName, String pass, String gender, String major, String phone) {
@@ -219,7 +298,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_MAJOR, major);
         values.put(COL_PHONE, phone);
         long result = db.insert(TABLE_USERS, null, values);
-        db.close();
         return result != -1;
     }
 
@@ -237,7 +315,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_MAJOR, major);
         values.put(COL_PHONE, phone);
         int result = db.update(TABLE_USERS, values, COL_EMAIL + " = ?", new String[]{email});
-        db.close();
         return result > 0;
     }
 
@@ -246,7 +323,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(COL_PASSWORD, newPassword);
         int result = db.update(TABLE_USERS, values, COL_EMAIL + " = ?", new String[]{email});
-        db.close();
         return result > 0;
     }
 
@@ -255,7 +331,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         Cursor cursor = db.query(TABLE_USERS, null, COL_EMAIL + " = ? AND " + COL_PASSWORD + " = ?", new String[]{email, password}, null, null, null);
         int count = cursor.getCount();
         cursor.close();
-        db.close();
         return count > 0;
     }
 
@@ -282,7 +357,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             } while (cursor.moveToNext());
         }
         cursor.close();
-        db.close();
         return list;
     }
 
@@ -305,7 +379,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             } while (cursor.moveToNext());
         }
         cursor.close();
-        db.close();
         return list;
     }
 }

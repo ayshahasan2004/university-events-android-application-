@@ -61,10 +61,13 @@ public class ProfileFragment extends Fragment {
 
         btnUpdatePass.setOnClickListener(v -> {
             String newPass = etNewPass.getText().toString().trim();
-            if (newPass.length() < 6) {
-                Toast.makeText(requireContext(), "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
+            java.util.regex.Pattern passwordPattern = java.util.regex.Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{6,}$");
+            
+            if (!passwordPattern.matcher(newPass).matches()) {
+                Toast.makeText(requireContext(), "Password must contain at least 1 letter, 1 number, and be at least 6 characters long", Toast.LENGTH_LONG).show();
             } else {
-                if (dbHelper.updatePassword(userEmail, newPass)) {
+                String encryptedPass = encryptPassword(newPass);
+                if (dbHelper.updatePassword(userEmail, encryptedPass)) {
                     Toast.makeText(requireContext(), "Password updated!", Toast.LENGTH_SHORT).show();
                     etNewPass.setText("");
                 } else {
@@ -84,6 +87,22 @@ public class ProfileFragment extends Fragment {
             etPhone.setText(cursor.getString(cursor.getColumnIndexOrThrow("phone")));
             etMajor.setText(cursor.getString(cursor.getColumnIndexOrThrow("major")));
             cursor.close();
+        }
+    }
+
+    private String encryptPassword(String password) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(password.getBytes("UTF-8"));
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
+        } catch (Exception e) {
+            return password;
         }
     }
 }

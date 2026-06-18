@@ -26,9 +26,14 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
     private DatabaseHelper dbHelper;
     private String userEmail;
     private OnEventClickListener listener;
+    private OnFavoriteChangeListener favoriteChangeListener;
 
     public interface OnEventClickListener {
         void onEventClick(Event event);
+    }
+
+    public interface OnFavoriteChangeListener {
+        void onFavoriteChanged();
     }
 
     public EventAdapter(Context context, List<Event> eventList, String userEmail, OnEventClickListener listener) {
@@ -38,6 +43,15 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
         this.dbHelper = new DatabaseHelper(context);
         this.userEmail = userEmail;
         this.listener = listener;
+    }
+
+    public void setOnFavoriteChangeListener(OnFavoriteChangeListener listener) {
+        this.favoriteChangeListener = listener;
+    }
+
+    public void updateData(List<Event> newList) {
+        this.eventList = newList;
+        applyFilters();
     }
 
     @NonNull
@@ -69,6 +83,9 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
             } else {
                 holder.btnFavorite.setImageResource(android.R.drawable.btn_star_big_off);
                 Toast.makeText(context, "Removed from Favorites", Toast.LENGTH_SHORT).show();
+            }
+            if (favoriteChangeListener != null) {
+                favoriteChangeListener.onFavoriteChanged();
             }
         });
 

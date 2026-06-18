@@ -43,6 +43,12 @@ public class FavoritesFragment extends Fragment {
                     .commit();
         });
 
+        // Set a listener for favorite status changes to refresh the list
+        adapter.setOnFavoriteChangeListener(() -> {
+            ArrayList<Event> updatedFavorites = dbHelper.getFavoriteEvents(userEmail);
+            adapter.updateData(updatedFavorites);
+        });
+
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(adapter);
 

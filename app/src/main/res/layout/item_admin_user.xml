@@ -24,6 +24,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="User Name"
+                android:textColor="@color/green_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -33,6 +34,15 @@
                 android:layout_height="wrap_content"
                 android:text="Email" />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_view_reservations"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_agenda"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="View Reservations" />
 
         <ImageButton
             android:id="@+id/btn_delete_user"

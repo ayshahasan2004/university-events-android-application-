@@ -8,13 +8,14 @@ import android.database.sqlite.SQLiteOpenHelper;
 import com.example.courseproject.models.Event;
 import com.example.courseproject.models.Reservation;
 import com.example.courseproject.models.User;
+import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "BZU_Events.db";
-    private static final int DATABASE_VERSION = 7;
+    private static final int DATABASE_VERSION = 16;
 
     private static final String TABLE_USERS = "users";
     private static final String COL_EMAIL = "email";
@@ -53,6 +54,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        // Force database to open and trigger onCreate/onUpgrade
+        getWritableDatabase();
     }
 
     @Override
@@ -110,9 +113,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_FIRST_NAME, "Admin");
         values.put(COL_LAST_NAME, "User");
         // SHA-256 for Admin123!
-        values.put(COL_PASSWORD, "5f14a4cf025f190bc1f308a05c6c04f2d774780447372d80d2856276800084f6");
+        // Admin123! hashed: 3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121
+        values.put(COL_PASSWORD, "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121");
         values.put(COL_IS_ADMIN, 1);
-        db.insert(TABLE_USERS, null, values);
+        
+        long result = db.insertWithOnConflict(TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+        if (result != -1) {
+            Log.d("DatabaseHelper", "Admin user inserted/updated successfully");
+        } else {
+            Log.e("DatabaseHelper", "Failed to insert admin user");
+        }
+    }
+
+    public void insertDefaultAdminIfMissing() {
+        SQLiteDatabase db = this.getWritableDatabase();
+        Cursor cursor = db.query(TABLE_USERS, null, COL_EMAIL + "=?", new String[]{"admin@admin.com"}, null, null, null);
+        if (cursor.getCount() == 0) {
+            insertDefaultAdmin(db);
+        }
+        cursor.close();
     }
 
     public boolean isAdmin(String email) {

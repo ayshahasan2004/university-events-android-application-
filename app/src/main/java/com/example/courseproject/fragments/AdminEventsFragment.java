@@ -28,10 +28,18 @@ public class AdminEventsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_admin_events, container, false);
         recyclerView = view.findViewById(R.id.rv_admin_events);
+        View fabAdd = view.findViewById(R.id.fab_add_event);
         dbHelper = new DatabaseHelper(requireContext());
 
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         loadEvents();
+
+        fabAdd.setOnClickListener(v -> {
+            getParentFragmentManager().beginTransaction()
+                    .replace(R.id.admin_fragment_container, new AdminAddEventFragment())
+                    .addToBackStack(null)
+                    .commit();
+        });
 
         return view;
     }
@@ -61,6 +69,15 @@ public class AdminEventsFragment extends Fragment {
             Event event = events.get(position);
             holder.txtTitle.setText(event.getTitle());
             holder.txtDate.setText(event.getDate());
+            
+            holder.itemView.setOnClickListener(v -> {
+                AdminAddEventFragment fragment = AdminAddEventFragment.newInstance(event);
+                getParentFragmentManager().beginTransaction()
+                        .replace(R.id.admin_fragment_container, fragment)
+                        .addToBackStack(null)
+                        .commit();
+            });
+
             holder.btnDelete.setOnClickListener(v -> {
                 if (dbHelper.deleteEvent(event.getId())) {
                     Toast.makeText(requireContext(), "Event Deleted", Toast.LENGTH_SHORT).show();

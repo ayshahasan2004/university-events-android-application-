@@ -32,6 +32,7 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(R.layout.activity_login);
 
         dbHelper = new DatabaseHelper(this);
+        dbHelper.insertDefaultAdminIfMissing();
         sharedPreferences = getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
 
         edtEmail = findViewById(R.id.edt_login_email);

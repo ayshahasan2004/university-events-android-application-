@@ -5,15 +5,31 @@
     android:orientation="vertical"
     android:background="@color/bg_light">
 
-    <TextView
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="My Reservations"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:padding="16dp"
-        android:gravity="center"
-        android:textColor="@color/green_dark"/>
+        android:padding="16dp">
+
+        <ImageButton
+            android:id="@+id/btn_back_reservations"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_revert"
+            android:layout_centerVertical="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/txt_reservations_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="My Reservations"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="@color/green_dark"
+            android:layout_toEndOf="@id/btn_back_reservations" />
+    </RelativeLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view_reservations"

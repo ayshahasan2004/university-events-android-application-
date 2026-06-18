@@ -31,8 +31,13 @@ public class ReservationsFragment extends Fragment {
         recyclerView = view.findViewById(R.id.recycler_view_reservations);
         dbHelper = new DatabaseHelper(requireContext());
 
-        SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
-        String userEmail = prefs.getString("USER_EMAIL", "");
+        String userEmail;
+        if (getArguments() != null && getArguments().containsKey("USER_EMAIL")) {
+            userEmail = getArguments().getString("USER_EMAIL");
+        } else {
+            SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
+            userEmail = prefs.getString("USER_EMAIL", "");
+        }
 
         ArrayList<Reservation> reservations = dbHelper.getUserReservations(userEmail);
         adapter = new ReservationAdapter(reservations);

@@ -13,6 +13,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Add New Admin"
+            android:textColor="@color/green_dark"
             android:textSize="20sp"
             android:textStyle="bold"
             android:layout_marginBottom="24dp"/>
@@ -70,6 +71,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Create Admin Account"
+            android:backgroundTint="@color/green_medium"
+            android:textColor="@color/white"
             android:padding="12dp"/>
 
     </LinearLayout>

@@ -9,12 +9,30 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="All Reservations"
+        android:textColor="@color/green_dark"
         android:textSize="20sp"
         android:textStyle="bold"
         android:layout_marginBottom="16dp"/>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_admin_reservations"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_admin_reservations"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab_add_reservation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:src="@android:drawable/ic_input_add"
+            app:tint="@color/white"
+            android:backgroundTint="@color/green_medium"
+            android:contentDescription="Add Reservation"
+            xmlns:app="http://schemas.android.com/apk/res-auto" />
+    </FrameLayout>
 </LinearLayout>

@@ -46,6 +46,15 @@
                 android:textSize="13sp" />
 
             <TextView
+                android:id="@+id/txt_res_user_email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="User: user@example.com"
+                android:textColor="#777777"
+                android:textSize="13sp" />
+
+            <TextView
                 android:id="@+id/txt_res_details"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

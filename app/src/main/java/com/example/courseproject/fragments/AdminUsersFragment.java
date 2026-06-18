@@ -62,6 +62,18 @@ public class AdminUsersFragment extends Fragment {
             holder.txtName.setText(user.getFirstName() + " " + user.getLastName());
             holder.txtEmail.setText(user.getEmail());
 
+            holder.btnViewReservations.setOnClickListener(v -> {
+                ReservationsFragment fragment = new ReservationsFragment();
+                Bundle args = new Bundle();
+                args.putString("USER_EMAIL", user.getEmail());
+                fragment.setArguments(args);
+
+                requireActivity().getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, fragment)
+                        .addToBackStack(null)
+                        .commit();
+            });
+
             if (user.isAdmin()) {
                 holder.btnDelete.setVisibility(View.GONE);
             } else {
@@ -84,13 +96,14 @@ public class AdminUsersFragment extends Fragment {
 
         class ViewHolder extends RecyclerView.ViewHolder {
             TextView txtName, txtEmail;
-            ImageButton btnDelete;
+            ImageButton btnDelete, btnViewReservations;
 
             public ViewHolder(@NonNull View itemView) {
                 super(itemView);
                 txtName = itemView.findViewById(R.id.txt_admin_user_name);
                 txtEmail = itemView.findViewById(R.id.txt_admin_user_email);
                 btnDelete = itemView.findViewById(R.id.btn_delete_user);
+                btnViewReservations = itemView.findViewById(R.id.btn_view_reservations);
             }
         }
     }

@@ -26,24 +26,17 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button connectButton;
+    private Button connectButton, skipButton;
     private DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_introduction);
-
-        dbHelper = new DatabaseHelper(MainActivity.this);
-        connectButton = findViewById(R.id.btnConnect);
-
-        connectButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String serverUrl = "http://10.0.2.2:8080/api/events/all";
-                new ConnectionAsyncTask().execute(serverUrl);
-            }
-        });
+        
+        // Skip intro and go directly to Login
+        Intent intent = new Intent(MainActivity.this, com.example.courseproject.activities.LoginActivity.class);
+        startActivity(intent);
+        finish();
     }
 
     public static class HttpManager {

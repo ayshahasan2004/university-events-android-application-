@@ -4,7 +4,8 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="16dp">
+    android:padding="24dp"
+    android:background="@color/bg_light">
 
     <TextView
         android:id="@+id/txt_welcome"
@@ -13,14 +14,16 @@
         android:text="Welcome to BZU Smart Events!"
         android:textSize="24sp"
         android:textStyle="bold"
+        android:textColor="@color/green_dark"
         android:textAlignment="center"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="8dp"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Discover and join the latest campus events with ease."
         android:textSize="16sp"
+        android:textColor="#666666"
         android:textAlignment="center"/>
 
 </LinearLayout>

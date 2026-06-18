@@ -84,16 +84,37 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.EventViewHol
         return filteredList.size();
     }
 
+    private String currentQuery = "";
+    private String currentCategory = "All";
+    private String currentDate = "";
+
     public void filter(String query) {
+        this.currentQuery = query;
+        applyFilters();
+    }
+
+    public void filterByCategory(String category) {
+        this.currentCategory = category;
+        applyFilters();
+    }
+
+    public void filterByDate(String date) {
+        this.currentDate = date;
+        applyFilters();
+    }
+
+    private void applyFilters() {
         filteredList.clear();
-        if (query.isEmpty()) {
-            filteredList.addAll(eventList);
-        } else {
-            for (Event event : eventList) {
-                if (event.getTitle().toLowerCase().contains(query.toLowerCase()) ||
-                        event.getCategory().toLowerCase().contains(query.toLowerCase())) {
-                    filteredList.add(event);
-                }
+        for (Event event : eventList) {
+            boolean matchesQuery = currentQuery.isEmpty() || 
+                                   event.getTitle().toLowerCase().contains(currentQuery.toLowerCase());
+            boolean matchesCategory = currentCategory.equals("All") || 
+                                      event.getCategory().equalsIgnoreCase(currentCategory);
+            boolean matchesDate = currentDate.isEmpty() || 
+                                  event.getDate().equals(currentDate);
+
+            if (matchesQuery && matchesCategory && matchesDate) {
+                filteredList.add(event);
             }
         }
         notifyDataSetChanged();

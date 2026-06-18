@@ -12,7 +12,10 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.example.courseproject.R;
+import com.example.courseproject.fragments.AdminAddAdminFragment;
 import com.example.courseproject.fragments.AdminEventsFragment;
+import com.example.courseproject.fragments.AdminReservationsFragment;
+import com.example.courseproject.fragments.AdminUsersFragment;
 import com.google.android.material.navigation.NavigationView;
 
 public class AdminActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
@@ -48,10 +51,12 @@ public class AdminActivity extends AppCompatActivity implements NavigationView.O
 
         if (id == R.id.nav_admin_home) {
             getSupportFragmentManager().beginTransaction().replace(R.id.admin_fragment_container, new AdminEventsFragment()).commit();
+        } else if (id == R.id.nav_admin_reservations) {
+            getSupportFragmentManager().beginTransaction().replace(R.id.admin_fragment_container, new AdminReservationsFragment()).commit();
         } else if (id == R.id.nav_admin_users) {
-            // getSupportFragmentManager().beginTransaction().replace(R.id.admin_fragment_container, new AdminUsersFragment()).commit();
+            getSupportFragmentManager().beginTransaction().replace(R.id.admin_fragment_container, new AdminUsersFragment()).commit();
         } else if (id == R.id.nav_admin_add_admin) {
-            // Handle add admin
+            getSupportFragmentManager().beginTransaction().replace(R.id.admin_fragment_container, new AdminAddAdminFragment()).commit();
         } else if (id == R.id.nav_admin_logout) {
             logout();
         }

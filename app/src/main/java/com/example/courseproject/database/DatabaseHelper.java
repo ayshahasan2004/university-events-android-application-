@@ -159,6 +159,45 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result > 0;
     }
 
+    public boolean insertEvent(Event event) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        // Generate a new ID if it's 0 or not set
+        if (event.getId() <= 0) {
+            Cursor cursor = db.rawQuery("SELECT MAX(" + COL_EVENT_ID + ") FROM " + TABLE_EVENTS, null);
+            int maxId = 0;
+            if (cursor.moveToFirst()) {
+                maxId = cursor.getInt(0);
+            }
+            cursor.close();
+            event.setId(maxId + 1);
+        }
+        values.put(COL_EVENT_ID, event.getId());
+        values.put(COL_EVENT_TITLE, event.getTitle());
+        values.put(COL_EVENT_DESC, event.getDescription());
+        values.put(COL_EVENT_CATEGORY, event.getCategory());
+        values.put(COL_EVENT_DATE, event.getDate());
+        values.put(COL_EVENT_TIME, event.getTime());
+        values.put(COL_EVENT_LOCATION, event.getLocation());
+        values.put(COL_EVENT_IMAGE, event.getImage());
+        long result = db.insert(TABLE_EVENTS, null, values);
+        return result != -1;
+    }
+
+    public boolean updateEvent(Event event) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_EVENT_TITLE, event.getTitle());
+        values.put(COL_EVENT_DESC, event.getDescription());
+        values.put(COL_EVENT_CATEGORY, event.getCategory());
+        values.put(COL_EVENT_DATE, event.getDate());
+        values.put(COL_EVENT_TIME, event.getTime());
+        values.put(COL_EVENT_LOCATION, event.getLocation());
+        values.put(COL_EVENT_IMAGE, event.getImage());
+        int result = db.update(TABLE_EVENTS, values, COL_EVENT_ID + "=?", new String[]{String.valueOf(event.getId())});
+        return result > 0;
+    }
+
     public ArrayList<Reservation> getAllReservations() {
         ArrayList<Reservation> list = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
@@ -297,6 +336,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_GENDER, gender);
         values.put(COL_MAJOR, major);
         values.put(COL_PHONE, phone);
+        values.put(COL_IS_ADMIN, 0);
+        long result = db.insert(TABLE_USERS, null, values);
+        return result != -1;
+    }
+
+    public boolean insertAdmin(String email, String fName, String lName, String pass) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_EMAIL, email);
+        values.put(COL_FIRST_NAME, fName);
+        values.put(COL_LAST_NAME, lName);
+        values.put(COL_PASSWORD, pass);
+        values.put(COL_IS_ADMIN, 1);
         long result = db.insert(TABLE_USERS, null, values);
         return result != -1;
     }

@@ -6,6 +6,10 @@
             android:icon="@android:drawable/ic_menu_today"
             android:title="Events Management" />
         <item
+            android:id="@+id/nav_admin_reservations"
+            android:icon="@android:drawable/ic_menu_agenda"
+            android:title="View Reservations" />
+        <item
             android:id="@+id/nav_admin_users"
             android:icon="@android:drawable/ic_menu_myplaces"
             android:title="Users Management" />

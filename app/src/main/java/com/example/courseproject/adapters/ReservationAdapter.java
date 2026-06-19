@@ -30,6 +30,7 @@ public class ReservationAdapter extends RecyclerView.Adapter<ReservationAdapter.
         Reservation res = reservations.get(position);
         holder.txtTitle.setText(res.getEventTitle());
         holder.txtDate.setText("Reserved on: " + res.getDate());
+        holder.txtUserEmail.setText("User: " + res.getUserEmail());
         holder.txtDetails.setText("Qty: " + res.getQuantity() + " | Type: " + res.getType());
         holder.txtStatus.setText(res.getStatus());
     }
@@ -40,12 +41,13 @@ public class ReservationAdapter extends RecyclerView.Adapter<ReservationAdapter.
     }
 
     public static class ReservationViewHolder extends RecyclerView.ViewHolder {
-        TextView txtTitle, txtDate, txtDetails, txtStatus;
+        TextView txtTitle, txtDate, txtUserEmail, txtDetails, txtStatus;
 
         public ReservationViewHolder(@NonNull View itemView) {
             super(itemView);
             txtTitle = itemView.findViewById(R.id.txt_res_event_title);
             txtDate = itemView.findViewById(R.id.txt_res_date);
+            txtUserEmail = itemView.findViewById(R.id.txt_res_user_email);
             txtDetails = itemView.findViewById(R.id.txt_res_details);
             txtStatus = itemView.findViewById(R.id.txt_res_status);
         }

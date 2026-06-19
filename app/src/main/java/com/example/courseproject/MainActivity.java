@@ -5,6 +5,7 @@ import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,17 +27,45 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button connectButton, skipButton;
+    private Button connectButton, skipButton, clearButton;
     private DatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
-        // Skip intro and go directly to Login
-        Intent intent = new Intent(MainActivity.this, com.example.courseproject.activities.LoginActivity.class);
-        startActivity(intent);
-        finish();
+        setContentView(R.layout.activity_main);
+
+        dbHelper = new DatabaseHelper(this);
+        connectButton = findViewById(R.id.connectButton);
+        skipButton = findViewById(R.id.skipButton);
+        clearButton = findViewById(R.id.clearButton);
+
+        connectButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                v.startAnimation(AnimationUtils.loadAnimation(MainActivity.this, R.anim.button_click));
+                new ConnectionAsyncTask().execute("http://10.0.2.2:8080/api/events/all");
+            }
+        });
+
+        clearButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                v.startAnimation(AnimationUtils.loadAnimation(MainActivity.this, R.anim.button_click));
+                dbHelper.deleteAllEvents();
+                Toast.makeText(MainActivity.this, "All Local Events Removed", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        skipButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                v.startAnimation(AnimationUtils.loadAnimation(MainActivity.this, R.anim.button_click));
+                Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+                startActivity(intent);
+                finish();
+            }
+        });
     }
 
     public static class HttpManager {

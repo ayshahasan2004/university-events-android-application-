@@ -328,9 +328,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return list;
     }
 
-    public void saveEvents(List<Event> events) {
+    public void deleteAllEvents() {
         SQLiteDatabase db = this.getWritableDatabase();
         db.delete(TABLE_EVENTS, null, null);
+        // تم إزالة مسح الحجوزات والمفضلات للحفاظ على بيانات المستخدم
+    }
+
+    public void saveEvents(List<Event> events) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        // بدلاً من مسح الجدول بالكامل، نقوم بتحديث البيانات الموجودة أو إضافة الجديد
         for (Event event : events) {
             ContentValues values = new ContentValues();
             values.put(COL_EVENT_ID, event.getId());
@@ -341,7 +347,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             values.put(COL_EVENT_TIME, event.getTime());
             values.put(COL_EVENT_LOCATION, event.getLocation());
             values.put(COL_EVENT_IMAGE, event.getImage());
-            db.insert(TABLE_EVENTS, null, values);
+            db.insertWithOnConflict(TABLE_EVENTS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
         }
     }
 

@@ -49,9 +49,7 @@
         <activity
             android:name=".activities.RegisterActivity"
             android:exported="false" />
-        <activity
-            android:name=".activities.IntroductionActivity"
-            android:exported="false" />
+
         <activity
             android:name=".activities.AdminActivity"
             android:exported="false" />

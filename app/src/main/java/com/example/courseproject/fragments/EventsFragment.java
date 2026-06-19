@@ -19,6 +19,7 @@ import com.example.courseproject.R;
 import com.example.courseproject.adapters.EventAdapter;
 import com.example.courseproject.database.DatabaseHelper;
 import com.example.courseproject.models.Event;
+import com.example.courseproject.utils.Constants;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import java.util.ArrayList;
@@ -47,8 +48,8 @@ public class EventsFragment extends Fragment {
         btnFilterDate = view.findViewById(R.id.btn_filter_date);
         dbHelper = new DatabaseHelper(requireContext());
 
-        SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
-        String userEmail = prefs.getString("USER_EMAIL", "");
+        SharedPreferences prefs = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        String userEmail = prefs.getString(Constants.KEY_USER_EMAIL, "");
 
         ArrayList<Event> eventList = dbHelper.getAllEvents();
         

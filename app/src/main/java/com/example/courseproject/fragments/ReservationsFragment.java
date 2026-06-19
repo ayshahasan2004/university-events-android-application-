@@ -15,6 +15,7 @@ import com.example.courseproject.R;
 import com.example.courseproject.adapters.ReservationAdapter;
 import com.example.courseproject.database.DatabaseHelper;
 import com.example.courseproject.models.Reservation;
+import com.example.courseproject.utils.Constants;
 import java.util.ArrayList;
 
 public class ReservationsFragment extends Fragment {
@@ -32,11 +33,11 @@ public class ReservationsFragment extends Fragment {
         dbHelper = new DatabaseHelper(requireContext());
 
         String userEmail;
-        if (getArguments() != null && getArguments().containsKey("USER_EMAIL")) {
-            userEmail = getArguments().getString("USER_EMAIL");
+        if (getArguments() != null && getArguments().containsKey(Constants.KEY_USER_EMAIL)) {
+            userEmail = getArguments().getString(Constants.KEY_USER_EMAIL);
         } else {
-            SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
-            userEmail = prefs.getString("USER_EMAIL", "");
+            SharedPreferences prefs = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+            userEmail = prefs.getString(Constants.KEY_USER_EMAIL, "");
         }
 
         ArrayList<Reservation> reservations = dbHelper.getUserReservations(userEmail);

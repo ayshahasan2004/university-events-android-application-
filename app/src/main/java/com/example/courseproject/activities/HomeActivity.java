@@ -21,6 +21,7 @@ import com.example.courseproject.fragments.ProfileFragment;
 import com.example.courseproject.fragments.ReservationsFragment;
 import com.example.courseproject.fragments.SpecialSectionFragment;
 import com.example.courseproject.fragments.ContactUsFragment;
+import com.example.courseproject.utils.Constants;
 import com.google.android.material.navigation.NavigationView;
 
 public class HomeActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
@@ -45,8 +46,8 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         // Update Nav Header with user email
         android.view.View headerView = navigationView.getHeaderView(0);
         android.widget.TextView txtHeaderEmail = headerView.findViewById(R.id.txtUserEmail);
-        android.content.SharedPreferences prefs = getSharedPreferences("BZU_EVENTS_PREFS", MODE_PRIVATE);
-        String userEmail = prefs.getString("USER_EMAIL", "Student");
+        android.content.SharedPreferences prefs = getSharedPreferences(Constants.PREFS_NAME, MODE_PRIVATE);
+        String userEmail = prefs.getString(Constants.KEY_USER_EMAIL, "Student");
         if (txtHeaderEmail != null) {
             txtHeaderEmail.setText(userEmail);
         }
@@ -99,6 +100,10 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         } else if (itemId == R.id.nav_contact) {
             selectedFragment = new ContactUsFragment();
         } else if (itemId == R.id.nav_logout) {
+            android.content.SharedPreferences.Editor editor = getSharedPreferences(Constants.PREFS_NAME, MODE_PRIVATE).edit();
+            editor.putBoolean(Constants.KEY_IS_LOGGED_IN, false);
+            editor.apply();
+
             Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);

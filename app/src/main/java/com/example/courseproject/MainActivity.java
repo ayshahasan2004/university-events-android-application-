@@ -14,6 +14,7 @@ import com.example.courseproject.activities.HomeActivity;
 import com.example.courseproject.activities.LoginActivity;
 import com.example.courseproject.database.DatabaseHelper;
 import com.example.courseproject.models.Event;
+import com.example.courseproject.utils.Constants;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,7 +28,7 @@ import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button connectButton, skipButton, clearButton;
+    private Button connectButton;
     private DatabaseHelper dbHelper;
 
     @Override
@@ -37,33 +38,12 @@ public class MainActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
         connectButton = findViewById(R.id.connectButton);
-        skipButton = findViewById(R.id.skipButton);
-        clearButton = findViewById(R.id.clearButton);
 
         connectButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 v.startAnimation(AnimationUtils.loadAnimation(MainActivity.this, R.anim.button_click));
-                new ConnectionAsyncTask().execute("http://10.0.2.2:8080/api/events/all");
-            }
-        });
-
-        clearButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                v.startAnimation(AnimationUtils.loadAnimation(MainActivity.this, R.anim.button_click));
-                dbHelper.deleteAllEvents();
-                Toast.makeText(MainActivity.this, "All Local Events Removed", Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        skipButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                v.startAnimation(AnimationUtils.loadAnimation(MainActivity.this, R.anim.button_click));
-                Intent intent = new Intent(MainActivity.this, LoginActivity.class);
-                startActivity(intent);
-                finish();
+                new ConnectionAsyncTask().execute(Constants.EVENTS_URL);
             }
         });
     }
@@ -116,9 +96,9 @@ public class MainActivity extends AppCompatActivity {
 
                 if (!events.isEmpty()) {
                     dbHelper.saveEvents(events);
+                    Toast.makeText(MainActivity.this, "Connected & " + events.size() + " Events Saved!", Toast.LENGTH_SHORT).show();
 
-                    Toast.makeText(MainActivity.this, "Connected & " + events.size() + " Events Saved Locally!", Toast.LENGTH_SHORT).show();
-
+                    // الانتقال دائماً إلى شاشة تسجيل الدخول بعد الاتصال بنجاح
                     Intent intent = new Intent(MainActivity.this, LoginActivity.class);
                     startActivity(intent);
                     finish();

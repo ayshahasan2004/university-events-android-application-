@@ -15,6 +15,7 @@ import com.example.courseproject.R;
 import com.example.courseproject.adapters.EventAdapter;
 import com.example.courseproject.database.DatabaseHelper;
 import com.example.courseproject.models.Event;
+import com.example.courseproject.utils.Constants;
 import java.util.ArrayList;
 
 public class FavoritesFragment extends Fragment {
@@ -31,8 +32,8 @@ public class FavoritesFragment extends Fragment {
         recyclerView = view.findViewById(R.id.recycler_view_favorites);
         dbHelper = new DatabaseHelper(requireContext());
 
-        SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
-        String userEmail = prefs.getString("USER_EMAIL", "");
+        SharedPreferences prefs = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        String userEmail = prefs.getString(Constants.KEY_USER_EMAIL, "");
 
         ArrayList<Event> favoriteEvents = dbHelper.getFavoriteEvents(userEmail);
         adapter = new EventAdapter(requireContext(), favoriteEvents, userEmail, event -> {

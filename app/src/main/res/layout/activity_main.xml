@@ -42,22 +42,4 @@
         android:backgroundTint="@color/green_medium"
         android:textColor="@android:color/white"
         android:layout_marginBottom="10dp"/>
-
-    <Button
-        android:id="@+id/clearButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Clear Local Events"
-        android:backgroundTint="#888888"
-        android:textColor="@android:color/white"
-        android:layout_marginBottom="10dp"/>
-
-    <Button
-        android:id="@+id/skipButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Skip"
-        style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:textColor="@color/green_dark"/>
-
 </LinearLayout>

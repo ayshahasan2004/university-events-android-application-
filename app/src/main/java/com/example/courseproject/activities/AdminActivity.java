@@ -16,6 +16,7 @@ import com.example.courseproject.fragments.AdminAddAdminFragment;
 import com.example.courseproject.fragments.AdminEventsFragment;
 import com.example.courseproject.fragments.AdminReservationsFragment;
 import com.example.courseproject.fragments.AdminUsersFragment;
+import com.example.courseproject.utils.Constants;
 import com.google.android.material.navigation.NavigationView;
 
 public class AdminActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
@@ -66,10 +67,10 @@ public class AdminActivity extends AppCompatActivity implements NavigationView.O
     }
 
     private void logout() {
-        SharedPreferences sharedPreferences = getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
+        SharedPreferences sharedPreferences = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.putBoolean("IS_LOGGED_IN", false);
-        editor.remove("USER_EMAIL");
+        editor.putBoolean(Constants.KEY_IS_LOGGED_IN, false);
+        editor.remove(Constants.KEY_USER_EMAIL);
         editor.apply();
 
         Intent intent = new Intent(AdminActivity.this, LoginActivity.class);

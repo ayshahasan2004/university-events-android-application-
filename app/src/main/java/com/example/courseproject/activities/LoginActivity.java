@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.courseproject.MainActivity;
 import com.example.courseproject.R;
 import com.example.courseproject.database.DatabaseHelper;
+import com.example.courseproject.utils.Constants;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -33,7 +34,7 @@ public class LoginActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
         dbHelper.insertDefaultAdminIfMissing();
-        sharedPreferences = getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
+        sharedPreferences = getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
 
         edtEmail = findViewById(R.id.edt_login_email);
         edtPassword = findViewById(R.id.edt_login_password);
@@ -41,7 +42,7 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin = findViewById(R.id.btn_login);
         txtGoToRegister = findViewById(R.id.txt_go_to_register);
 
-        String savedEmail = sharedPreferences.getString("REMEMBERED_EMAIL", "");
+        String savedEmail = sharedPreferences.getString(Constants.KEY_REMEMBERED_EMAIL, "");
         if (!TextUtils.isEmpty(savedEmail)) {
             edtEmail.setText(savedEmail);
             chkRememberMe.setChecked(true);
@@ -66,15 +67,15 @@ public class LoginActivity extends AppCompatActivity {
 
                 if (dbHelper.checkUserCredentials(email, encryptedPassword)) {
                     SharedPreferences.Editor editor = sharedPreferences.edit();
-                    editor.putBoolean("IS_LOGGED_IN", true);
-                    editor.putString("USER_EMAIL", email);
+                    editor.putBoolean(Constants.KEY_IS_LOGGED_IN, true);
+                    editor.putString(Constants.KEY_USER_EMAIL, email);
 
                     if (chkRememberMe.isChecked()) {
-                        editor.putString("REMEMBERED_EMAIL", email);
-                        editor.putString("REMEMBERED_PASSWORD", encryptedPassword);
+                        editor.putString(Constants.KEY_REMEMBERED_EMAIL, email);
+                        editor.putString(Constants.KEY_REMEMBERED_PASSWORD, encryptedPassword);
                     } else {
-                        editor.remove("REMEMBERED_EMAIL");
-                        editor.remove("REMEMBERED_PASSWORD");
+                        editor.remove(Constants.KEY_REMEMBERED_EMAIL);
+                        editor.remove(Constants.KEY_REMEMBERED_PASSWORD);
                     }
                     editor.apply();
 

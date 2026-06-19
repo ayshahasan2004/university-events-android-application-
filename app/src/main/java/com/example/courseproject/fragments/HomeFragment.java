@@ -15,6 +15,7 @@ import com.example.courseproject.R;
 import com.example.courseproject.adapters.EventAdapter;
 import com.example.courseproject.database.DatabaseHelper;
 import com.example.courseproject.models.Event;
+import com.example.courseproject.utils.Constants;
 import java.util.ArrayList;
 
 public class HomeFragment extends Fragment {
@@ -30,8 +31,8 @@ public class HomeFragment extends Fragment {
 
         dbHelper = new DatabaseHelper(requireContext());
 
-        SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
-        userEmail = prefs.getString("USER_EMAIL", "");
+        SharedPreferences prefs = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        userEmail = prefs.getString(Constants.KEY_USER_EMAIL, "");
 
         // Note: Special sections were removed from the simplified UI (fragment_home.xml)
         // to prevent NullPointerException. Featured and Popular events can be viewed in Events tab.

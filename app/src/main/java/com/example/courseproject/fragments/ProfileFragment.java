@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.example.courseproject.R;
 import com.example.courseproject.database.DatabaseHelper;
+import com.example.courseproject.utils.Constants;
 import com.google.android.material.textfield.TextInputEditText;
 
 public class ProfileFragment extends Fragment {
@@ -37,8 +38,8 @@ public class ProfileFragment extends Fragment {
         btnUpdatePass = view.findViewById(R.id.btn_update_password);
 
         dbHelper = new DatabaseHelper(requireContext());
-        SharedPreferences prefs = requireActivity().getSharedPreferences("BZU_EVENTS_PREFS", Context.MODE_PRIVATE);
-        userEmail = prefs.getString("USER_EMAIL", "");
+        SharedPreferences prefs = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
+        userEmail = prefs.getString(Constants.KEY_USER_EMAIL, "");
 
         loadUserData();
 

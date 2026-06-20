@@ -98,7 +98,6 @@ public class MainActivity extends AppCompatActivity {
                     dbHelper.saveEvents(events);
                     Toast.makeText(MainActivity.this, "Connected & " + events.size() + " Events Saved!", Toast.LENGTH_SHORT).show();
 
-                    // الانتقال دائماً إلى شاشة تسجيل الدخول بعد الاتصال بنجاح
                     Intent intent = new Intent(MainActivity.this, LoginActivity.class);
                     startActivity(intent);
                     finish();

@@ -19,10 +19,8 @@ public class Event {
     private int seats;
     private String image;
 
-    // Constructor فارغ ضروري لـ Spring Boot
     public Event() {}
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

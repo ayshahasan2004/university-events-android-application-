@@ -76,13 +76,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(Constants.COL_LAST_NAME, "User");
         values.put(Constants.COL_PASSWORD, "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121");
         values.put(Constants.COL_IS_ADMIN, 1);
-        
-        long result = db.insertWithOnConflict(Constants.TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
-        if (result != -1) {
-            Log.d("DatabaseHelper", "Admin user inserted/updated successfully");
-        } else {
-            Log.e("DatabaseHelper", "Failed to insert admin user");
-        }
+        db.insertWithOnConflict(Constants.TABLE_USERS, null, values, SQLiteDatabase.CONFLICT_REPLACE);
     }
 
     public void insertDefaultAdminIfMissing() {

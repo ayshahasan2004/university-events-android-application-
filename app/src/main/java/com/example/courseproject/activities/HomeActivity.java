@@ -43,7 +43,6 @@ public class HomeActivity extends AppCompatActivity implements NavigationView.On
         NavigationView navigationView = findViewById(R.id.nav_view);
         navigationView.setNavigationItemSelectedListener(this);
 
-        // Update Nav Header with user email
         android.view.View headerView = navigationView.getHeaderView(0);
         android.widget.TextView txtHeaderEmail = headerView.findViewById(R.id.txtUserEmail);
         android.content.SharedPreferences prefs = getSharedPreferences(Constants.PREFS_NAME, MODE_PRIVATE);

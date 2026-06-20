@@ -6,7 +6,7 @@ public class Reservation implements Serializable {
     private int resId;
     private int eventId;
     private String userEmail;
-    private String eventTitle; // Added for convenience in listing
+    private String eventTitle;
     private int quantity;
     private String type;
     private String date;

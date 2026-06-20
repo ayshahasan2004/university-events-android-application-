@@ -52,26 +52,22 @@ public class AdminReservationsFragment extends Fragment {
     private void showAddReservationDialog() {
         View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.reservation_form, null);
         
-        // Add extra fields for Admin: Event Spinner and User Email
-        // We'll wrap the existing reservation_form in a dynamic layout or just find a way to add them.
-        // For simplicity, let's create a specialized layout or modify the existing one to be flexible.
-        // Actually, let's just build a custom dialog view here for the admin.
+        
         
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Add Guest Reservation");
         
         View customLayout = LayoutInflater.from(requireContext()).inflate(R.layout.reservation_form, null);
         
-        // We need to add Event Selection and Email to this dialog.
-        // Since reservation_form.xml is a LinearLayout, we can inject views at the top.
+        
         android.widget.LinearLayout layout = (android.widget.LinearLayout) customLayout;
         
-        // Email Field
+        
         EditText etEmail = new EditText(requireContext());
         etEmail.setHint("Guest Email (e.g., guest@example.com)");
-        layout.addView(etEmail, 1); // Insert after title
+        layout.addView(etEmail, 1); 
 
-        // Event Spinner
+
         Spinner spnEvents = new Spinner(requireContext());
         List<Event> events = dbHelper.getAllEvents();
         List<String> eventTitles = events.stream().map(Event::getTitle).collect(Collectors.toList());

@@ -43,13 +43,12 @@ public class SpecialSectionFragment extends Fragment {
     private void setupSpecialSections() {
         ArrayList<Event> allEvents = dbHelper.getAllEvents();
         
-        // Featured: First 3 events
         ArrayList<Event> featuredList = new ArrayList<>();
         for (int i = 0; i < Math.min(allEvents.size(), 3); i++) {
             featuredList.add(allEvents.get(i));
         }
 
-        // Popular: Next few events
+
         ArrayList<Event> popularList = new ArrayList<>();
         for (int i = 3; i < Math.min(allEvents.size(), 6); i++) {
             popularList.add(allEvents.get(i));

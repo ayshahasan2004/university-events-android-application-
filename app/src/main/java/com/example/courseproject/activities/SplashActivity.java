@@ -11,13 +11,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.courseproject.MainActivity;
 import com.example.courseproject.R;
 import com.example.courseproject.database.DatabaseHelper;
-import com.example.courseproject.utils.Constants;
-import android.content.Context;
-import android.content.SharedPreferences;
 
 public class SplashActivity extends AppCompatActivity {
 
-    private static final int DELAY_TIME = 3500;
+    private static final int DELAY_TIME = 3000;
     private DatabaseHelper dbHelper;
 
     @Override
@@ -34,7 +31,6 @@ public class SplashActivity extends AppCompatActivity {
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                // الانتقال دائماً إلى شاشة الـ Connect (MainActivity) أولاً
                 Intent intent = new Intent(SplashActivity.this, MainActivity.class);
                 startActivity(intent);
                 finish();

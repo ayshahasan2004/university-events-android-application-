@@ -34,8 +34,6 @@ public class HomeFragment extends Fragment {
         SharedPreferences prefs = requireActivity().getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE);
         userEmail = prefs.getString(Constants.KEY_USER_EMAIL, "");
 
-        // Note: Special sections were removed from the simplified UI (fragment_home.xml)
-        // to prevent NullPointerException. Featured and Popular events can be viewed in Events tab.
 
         return view;
     }

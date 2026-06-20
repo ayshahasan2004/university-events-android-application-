@@ -9,7 +9,6 @@ import com.example.courseproject.models.Event;
 import com.example.courseproject.models.Reservation;
 import com.example.courseproject.models.User;
 import com.example.courseproject.utils.Constants;
-import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 

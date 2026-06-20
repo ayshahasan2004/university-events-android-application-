@@ -3,7 +3,6 @@ package com.example.courseproject;
 import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
@@ -63,7 +62,6 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return stringBuilder.toString();
             } catch (Exception ex) {
-                Log.d("HttpURLConnection", ex.toString());
             } finally {
                 try { if (bufferedReader != null) bufferedReader.close(); } catch (Exception e) {}
             }
@@ -130,7 +128,6 @@ public class MainActivity extends AppCompatActivity {
                 list.add(event);
             }
         } catch (Exception e) {
-            Log.e("JsonParserError", "Error parsing JSON: " + e.getMessage());
         }
         return list;
     }

@@ -75,7 +75,6 @@ The development of this application followed a structured engineering approach t
 2.  **Secure Data Management:** I implemented a centralized `DatabaseHelper` to manage the SQLite database with four core tables (`users`, `events`, `reservations`, and `favorites`). To prioritize security, I integrated **SHA-256 hashing** for password protection and enforced strict validation rules for user registration (regex for emails and complexity checks for passwords).
 3.  **RESTful Integration:** I utilized **Retrofit 2** to fetch real-time event data from an external API. This ensures the app stays up-to-date with university events while maintaining a local cache in SQLite for offline access and high performance.
 4.  **Dynamic UI Development:** I built interactive interfaces using **RecyclerViews** for event listings and **Navigation Drawers** for seamless menu management. I focused on data binding to ensure that user-specific information, like reservation history and favorites, updates dynamically.
-5.  **Code Optimization & Cleanup:** Following the "Clean Code" directive, I performed a final systematic pass through the entire codebase to remove all comments, documentation, and debug logs. This resulted in a lean, professional source code that relies on clear, self-documenting naming conventions.
 
 ---
 

@@ -1,10 +1,10 @@
 # Smart University Events App
 
-## 👩‍💻 Team Members
+## Team Members
 *   **Aysha Hasan** — ID: 1220352
 *   **Ahlam AboQaree** — ID: 1191612
 
-## 📌 Project Theme
+## Project Theme
 *   **Smallest ID:** 1191612 (Even number ✔)
 *   **Last digits sum:** 2 + 2 = 4 (< 5)
 *   **Selected Theme:** Right Theme (University Events)
